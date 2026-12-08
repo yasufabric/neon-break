@@ -3,18 +3,18 @@ import { onboardingPhase } from './onboarding'
 import type { Fight } from './state'
 import type { AttackKind, BulletHazard, Hazard, LaserHazard, Phase } from './types'
 
-export function gapSeconds(bossHp: number, bossMaxHp: number): number {
+function gapSeconds(bossHp: number, bossMaxHp: number): number {
   return bossHp / bossMaxHp < config.boss.enrageHpFraction
     ? config.boss.enragedGapSec
     : config.boss.gapSec
 }
 
-export function phaseForHp(bossHp: number, bossMaxHp: number): Phase {
+function phaseForHp(bossHp: number, bossMaxHp: number): Phase {
   return bossHp / bossMaxHp < config.boss.enrageHpFraction ? 2 : 1
 }
 
 /** Homing missiles exist only once the boss is under half HP. */
-export function missileAllowed(bossHp: number, bossMaxHp: number): boolean {
+function missileAllowed(bossHp: number, bossMaxHp: number): boolean {
   return bossHp / bossMaxHp < config.boss.enrageHpFraction
 }
 

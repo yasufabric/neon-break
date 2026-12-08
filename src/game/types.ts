@@ -36,7 +36,7 @@ interface TelegraphBase {
  * Pattern telegraph. Cue fields are `undefined` here, not absent, so a line aim
  * or a band safe-side cannot be attached to a normal telegraph.
  */
-export interface PatternTelegraph extends TelegraphBase {
+interface PatternTelegraph extends TelegraphBase {
   tutorial?: undefined
   aimX?: undefined
   aimY?: undefined

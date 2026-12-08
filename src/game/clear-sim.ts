@@ -1,7 +1,5 @@
-import { config, expectedClearSeconds } from './config'
+import { config } from './config'
 import { createFight, grantJustDodge, IDLE_INPUT, startPlay, stepFight } from './fight'
-
-export { expectedClearSeconds }
 
 /** Steps a hit-rate-100% fight and injects non-overlapping just dodges. */
 export function simulateClearTime(justDodges: number): number {

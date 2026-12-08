@@ -190,19 +190,19 @@ function skimTarget(fight: Fight): { x: number; y: number } | null {
   return approach(fight, choice.x, choice.y)
 }
 
-export function noGrazeInput(fight: Fight): FrameInput {
+function noGrazeInput(fight: Fight): FrameInput {
   const target = noGrazeTarget(fight)
   return shipInput(fight, target.x, target.y)
 }
 
-export function frequentGrazeInput(fight: Fight): FrameInput {
+function frequentGrazeInput(fight: Fight): FrameInput {
   if (fight.slowT > 0 || fight.boostT > 0) return noGrazeInput(fight)
   const skim = skimTarget(fight)
   if (!skim) return noGrazeInput(fight)
   return shipInput(fight, skim.x, skim.y)
 }
 
-export function createRandomDrag(seed = config.bots.randomSeed): (fight: Fight) => FrameInput {
+function createRandomDrag(seed = config.bots.randomSeed): (fight: Fight) => FrameInput {
   let state = seed >>> 0
   const rand = (): number => {
     state = (Math.imul(state, 1664525) + 1013904223) >>> 0

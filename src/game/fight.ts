@@ -1,10 +1,10 @@
 import { config, hitboxRadius } from './config'
-import { gapSeconds, moveHazards, openTelegraph, updateSchedule } from './boss'
+import { moveHazards, openTelegraph, updateSchedule } from './boss'
 import type { Fight } from './state'
 import type { FrameInput, Hazard, StepResult, Sweep } from './types'
 
 export type { Fight } from './state'
-export type { FrameInput, Hazard, Mode, StepResult, Sweep } from './types'
+export type { FrameInput, StepResult } from './types'
 
 export const IDLE_INPUT: FrameInput = {
   dragging: false,
@@ -79,7 +79,7 @@ export function startPlay(fight: Fight): void {
   fight.mode = 'play'
 }
 
-export function resetFight(fight: Fight): void {
+function resetFight(fight: Fight): void {
   const next = createFight({
     w: fight.w,
     h: fight.h,
@@ -90,7 +90,7 @@ export function resetFight(fight: Fight): void {
   Object.assign(fight, next)
 }
 
-export function emptyResult(): StepResult {
+function emptyResult(): StepResult {
   return {
     started: false,
     retried: false,
@@ -432,8 +432,4 @@ function mergeResult(a: StepResult, b: StepResult): StepResult {
     cleared: a.cleared || b.cleared,
     fired: b.fired ?? a.fired,
   }
-}
-
-export function currentGap(fight: Fight): number {
-  return gapSeconds(fight.bossHp, fight.bossMaxHp)
 }

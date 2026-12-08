@@ -45,7 +45,7 @@ function parkOffTheLine(fight: Fight): void {
   for (const hazard of fight.attacks) {
     if (hazard.type === 'bullet') unsafe.push(hazard.x)
   }
-  if (fight.telegraph?.tutorial === 'line' && fight.telegraph.aimX !== undefined) {
+  if (fight.telegraph?.tutorial === 'line') {
     unsafe.push(fight.telegraph.aimX)
   }
   const radius = grazeRadius(fight.w) + config.boss.straightRadiusWidths * fight.w + 18

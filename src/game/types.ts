@@ -27,17 +27,40 @@ export interface PlayerState {
   hitInvuln: number
 }
 
-export type TutorialCue = 'line' | 'band'
-
-export interface Telegraph {
+interface TelegraphBase {
   kinds: AttackKind[]
   remaining: number
-  tutorial?: TutorialCue
-  aimX?: number
-  aimY?: number
-  /** When true, the left half of the tutorial band is the safe side. */
-  safeFromLeft?: boolean
 }
+
+/**
+ * Pattern telegraph. Cue fields are `undefined` here, not absent, so a line aim
+ * or a band safe-side cannot be attached to a normal telegraph.
+ */
+export interface PatternTelegraph extends TelegraphBase {
+  tutorial?: undefined
+  aimX?: undefined
+  aimY?: undefined
+  safeFromLeft?: undefined
+}
+
+/** Aimed tutorial shot. The aim is locked when the telegraph opens. */
+export interface LineTelegraph extends TelegraphBase {
+  tutorial: 'line'
+  aimX: number
+  aimY: number
+  safeFromLeft?: undefined
+}
+
+/** Tutorial laser band. The safe half is chosen when the telegraph opens. */
+export interface BandTelegraph extends TelegraphBase {
+  tutorial: 'band'
+  aimX?: undefined
+  aimY?: undefined
+  /** When true, the left half of the band is the safe side. */
+  safeFromLeft: boolean
+}
+
+export type Telegraph = PatternTelegraph | LineTelegraph | BandTelegraph
 
 export interface BulletHazard {
   type: 'bullet'

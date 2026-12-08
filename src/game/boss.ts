@@ -116,20 +116,29 @@ function updateStraightTutorial(fight: Fight, worldDt: number): AttackKind[] | n
   let fired: AttackKind[] | null = null
   let spins = 0
   while (left > 1e-9 && spins++ < 8) {
-    const line = fight.telegraph?.tutorial === 'line' ? fight.telegraph : null
-    if (line) {
-      if (line.remaining > left) {
-        line.remaining -= left
-        return fired
+    const telegraph = fight.telegraph
+    if (telegraph) {
+      switch (telegraph.tutorial) {
+        case 'line': {
+          if (telegraph.remaining > left) {
+            telegraph.remaining -= left
+            return fired
+          }
+          left -= telegraph.remaining
+          fight.telegraph = null
+          spawnTutorialStraight(fight, telegraph.aimX, telegraph.aimY)
+          fight.tutorialShotsFired += 1
+          fired = ['straight']
+          continue
+        }
+        case 'band':
+        case undefined:
+          break
+        default: {
+          const never: never = telegraph
+          return never
+        }
       }
-      left -= line.remaining
-      const aimX = line.aimX ?? fight.player.x
-      const aimY = line.aimY ?? fight.player.y
-      fight.telegraph = null
-      spawnTutorialStraight(fight, aimX, aimY)
-      fight.tutorialShotsFired += 1
-      fired = ['straight']
-      continue
     }
     const start =
       config.onboarding.calmSec + fight.tutorialSlot * config.onboarding.straightIntervalSec
@@ -159,16 +168,26 @@ function updateLaserTutorial(fight: Fight, worldDt: number): AttackKind[] | null
       safeFromLeft: !fight.laserFromLeft,
     }
   }
-  const band = fight.telegraph?.tutorial === 'band' ? fight.telegraph : null
-  if (!band) return null
-  if (band.remaining > worldDt) {
-    band.remaining -= worldDt
-    return null
+  const telegraph = fight.telegraph
+  if (!telegraph) return null
+  switch (telegraph.tutorial) {
+    case 'band':
+      if (telegraph.remaining > worldDt) {
+        telegraph.remaining -= worldDt
+        return null
+      }
+      fight.telegraph = null
+      spawnLaser(fight)
+      fight.tutorialLasersFired += 1
+      return ['laser']
+    case 'line':
+    case undefined:
+      return null
+    default: {
+      const never: never = telegraph
+      return never
+    }
   }
-  fight.telegraph = null
-  spawnLaser(fight)
-  fight.tutorialLasersFired += 1
-  return ['laser']
 }
 
 function spawnTutorialStraight(fight: Fight, aimX: number, aimY: number): void {

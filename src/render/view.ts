@@ -286,16 +286,29 @@ export class GameView {
         bullet += 1
       }
     }
-    if (!laserOn && fight.telegraph?.kinds.includes('laser') && fight.telegraph.tutorial !== 'band') {
-      laserOn = true
-      const fromLeft = fight.laserFromLeft
-      const edge = fromLeft ? fight.w * 0.06 : fight.w * 0.94
-      const at = this.map(edge, fight.h * config.boss.laserCenterFraction, fight)
-      const tall = config.boss.laserHeightFraction * config.render.worldSpanY
-      this.laser.position.set(at.x, at.y, 0.7)
-      this.laser.scale.set(0.06, Math.max(0.08, tall), 0.04)
-      this.laserMat.opacity = 0.35 + Math.sin(this.clock * 24) * 0.2
-      this.laserMat.color.setHex(0xff9af8)
+    const telegraph = fight.telegraph
+    if (!laserOn && telegraph && telegraph.kinds.includes('laser')) {
+      switch (telegraph.tutorial) {
+        case 'line':
+        case undefined: {
+          laserOn = true
+          const fromLeft = fight.laserFromLeft
+          const edge = fromLeft ? fight.w * 0.06 : fight.w * 0.94
+          const at = this.map(edge, fight.h * config.boss.laserCenterFraction, fight)
+          const tall = config.boss.laserHeightFraction * config.render.worldSpanY
+          this.laser.position.set(at.x, at.y, 0.7)
+          this.laser.scale.set(0.06, Math.max(0.08, tall), 0.04)
+          this.laserMat.opacity = 0.35 + Math.sin(this.clock * 24) * 0.2
+          this.laserMat.color.setHex(0xff9af8)
+          break
+        }
+        case 'band':
+          break
+        default: {
+          const never: never = telegraph
+          return never
+        }
+      }
     }
     this.laser.visible = laserOn
     this.bulletMat.color.setHex(bulletWhite ? 0xffffff : gold ? 0xffd24a : 0xfff1a8)

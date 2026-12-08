@@ -1,6 +1,7 @@
 import { AudioEngine } from './audio/engine'
 import { config } from './game/config'
 import { createFight, stepFight, type Fight, type FrameInput } from './game/fight'
+import type { BandTelegraph, LineTelegraph } from './game/types'
 import { rankFor } from './game/rank'
 import { loadSave, readOnboardingDone, recordRun, writeOnboardingDone, writeSave, type Save } from './persist'
 import { GameView } from './render/view'
@@ -167,9 +168,21 @@ function resize(): void {
       hazard.width *= sx
     }
   }
-  if (fight.telegraph?.aimX !== undefined && fight.telegraph.aimY !== undefined) {
-    fight.telegraph.aimX *= sx
-    fight.telegraph.aimY *= sy
+  const telegraph = fight.telegraph
+  if (telegraph) {
+    switch (telegraph.tutorial) {
+      case 'line':
+        telegraph.aimX *= sx
+        telegraph.aimY *= sy
+        break
+      case 'band':
+      case undefined:
+        break
+      default: {
+        const never: never = telegraph
+        return never
+      }
+    }
   }
   view.resize(w, h)
 }
@@ -224,10 +237,28 @@ function paintTutorial(nowMs: number, dt: number, resultJustDodge: boolean): voi
   if (tutorialEl) tutorialEl.hidden = false
   const show = fight.onboarding
 
-  const line = show && fight.telegraph?.tutorial === 'line' ? fight.telegraph : null
+  const telegraph = show ? fight.telegraph : null
+  let line: LineTelegraph | null = null
+  let band: BandTelegraph | null = null
+  if (telegraph) {
+    switch (telegraph.tutorial) {
+      case 'line':
+        line = telegraph
+        break
+      case 'band':
+        band = telegraph
+        break
+      case undefined:
+        break
+      default: {
+        const never: never = telegraph
+        return never
+      }
+    }
+  }
   if (aimLineEl) {
-    aimLineEl.hidden = !line || line.aimX === undefined || line.aimY === undefined
-    if (line && line.aimX !== undefined && line.aimY !== undefined) {
+    aimLineEl.hidden = line === null
+    if (line) {
       const x1 = line.aimX
       const y1 = fight.h * config.boss.spawnYFraction
       const x2 = line.aimX
@@ -242,14 +273,13 @@ function paintTutorial(nowMs: number, dt: number, resultJustDodge: boolean): voi
     }
   }
 
-  const band = show && fight.telegraph?.tutorial === 'band' ? fight.telegraph : null
   if (laserBandEl) {
-    laserBandEl.hidden = !band
+    laserBandEl.hidden = band === null
     if (band) {
       const height = fight.h * config.onboarding.bandHeightFraction
       laserBandEl.style.top = `${fight.h * 0.5 - height / 2}px`
       laserBandEl.style.height = `${height}px`
-      laserBandEl.classList.toggle('safe-left', band.safeFromLeft === true)
+      laserBandEl.classList.toggle('safe-left', band.safeFromLeft)
     }
   }
 

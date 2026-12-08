@@ -65,7 +65,6 @@ export function createFight(options: CreateOptions): Fight {
     barPulse: 0,
     calmChunks: 0,
   }
-  fight.player.x = fight.player.x
   clampPlayer(fight)
   if (fight.onboarding) {
     fight.mode = 'play'
@@ -73,6 +72,11 @@ export function createFight(options: CreateOptions): Fight {
     openTelegraph(fight)
   }
   return fight
+}
+
+/** Enter play without a tap, for sims that are not waiting on the ready gate. */
+export function startPlay(fight: Fight): void {
+  fight.mode = 'play'
 }
 
 export function resetFight(fight: Fight): void {
@@ -122,9 +126,10 @@ export function stepFight(fight: Fight, input: FrameInput, realDt: number): Step
     const used = Math.min(dt, fight.hitStopT)
     fight.hitStopT -= used
     decayJuice(fight, used)
-    if (applyDamage(fight, used)) result.cleared = true
+    const clearedDuringStop = applyDamage(fight, used)
+    if (clearedDuringStop) result.cleared = true
     const rest = dt - used
-    if (rest > 1e-8 && fight.mode === 'play') {
+    if (rest > 1e-8 && !clearedDuringStop) {
       const restResult = stepFight(fight, { ...input, tap: false }, rest)
       return mergeResult(result, restResult)
     }

@@ -92,8 +92,8 @@ describe('onboarding timeline', () => {
     expect(fight.tutorialLasersFired).toBe(0)
     expect(fight.attacks.every((hazard) => hazard.kind === 'straight')).toBe(true)
     const shot = fight.attacks.find((hazard) => hazard.type === 'bullet')
-    expect(shot && shot.type === 'bullet').toBe(true)
-    if (shot && shot.type === 'bullet') {
+    expect(shot).toBeDefined()
+    if (shot) {
       const speed = Math.hypot(shot.vx, shot.vy)
       expect(speed).toBeCloseTo(
         config.boss.straightSpeedWidthsPerSec *

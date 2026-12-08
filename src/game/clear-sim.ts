@@ -1,5 +1,5 @@
 import { config, expectedClearSeconds } from './config'
-import { createFight, grantJustDodge, IDLE_INPUT, stepFight } from './fight'
+import { createFight, grantJustDodge, IDLE_INPUT, startPlay, stepFight } from './fight'
 
 export { expectedClearSeconds }
 
@@ -10,7 +10,7 @@ export function simulateClearTime(justDodges: number): number {
     h: config.reference.height,
     attacksEnabled: false,
   })
-  fight.mode = 'play'
+  startPlay(fight)
   const spacing =
     config.justDodge.slowMoSec +
     config.justDodge.boostSec +

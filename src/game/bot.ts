@@ -1,5 +1,5 @@
 import { config, grazeRadius, hitboxRadius } from './config'
-import { createFight, type Fight, type FrameInput, stepFight } from './fight'
+import { createFight, startPlay, stepFight, type Fight, type FrameInput } from './fight'
 import { rankFor, type Rank } from './rank'
 import type { Hazard, Mode } from './types'
 
@@ -251,7 +251,7 @@ function run(inputFor: (fight: Fight) => FrameInput, limitSec: number): BotRepor
     h: config.reference.height,
     attacksEnabled: true,
   })
-  fight.mode = 'play'
+  startPlay(fight)
   const dt = 1 / 60
   let guard = 0
   const limit = limitSec * 60
